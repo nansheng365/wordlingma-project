@@ -1,0 +1,11 @@
+node_modules/
+.env
+*.log
+.DS_Store
+Thumbs.db
+data/aa/
+data/appended_document*/
+data/b/
+data/cccc/
+data/dd/
+data/f/

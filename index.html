@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word文档合并工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: #ccc;
+        }
+
+        .btn-secondary:hover {
+            background-color: #999;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-list {
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-height: 20px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        .file-item span {
+            flex: 1;
+        }
+
+        .remove-btn {
+            background-color: #f44336;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .remove-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        .upload-btn {
+            background-color: #2196F3;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .upload-btn:hover {
+            background-color: #0b7dda;
+        }
+
+        .placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        #referenceDisplay {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        #referenceList>div {
+            padding: 5px 0;
+        }
+
+        #parseResultDisplay {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f4f8;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .status-message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .status-success {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+
+        .status-error {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+
+        /* 模态对话框样式 */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 0;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+        }
+
+        .modal-header {
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #ccc;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 15px;
+            background-color: #f0f0f0;
+            text-align: right;
+            border-bottom-left-radius: 5px;
+            border-bottom-right-radius: 5px;
+        }
+
+        .missing-file-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .missing-file-item span {
+            flex: 1;
+        }
+
+        .file-match {
+            color: #4CAF50;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Word文档合并工具</h1>
+
+        <div class="section">
+            <div class="section-title">步骤1：选择主文档</div>
+            <p>请选择主Word文档（.docx格式）：</p>
+            <button id="selectMainBtn" class="btn">选择主文档</button>
+            <input type="file" id="mainFileInput" class="file-input" accept=".docx" />
+            <input type="file" id="referenceFilesInput" class="file-input" accept=".docx" multiple
+                style="display: none;" />
+            <div class="file-list" id="mainFileList">
+                <div id="FileIformation" class="placeholder">未选择文件</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">步骤2：检查需合并的文档</div>
+            <strong>在文档中找到的引用文件（是否已在服务器存在）：</strong>
+            <div class="file-list" id="referenceFileList">
+                <div id="referenceList"></div>
+
+                <div id="filesJsonDisplay"
+                    style="margin-top: 15px; padding: 15px; background-color: #f0f8ff; border-radius: 4px; display: none;">
+                    <strong>服务器可用文件列表：</strong>
+                    <pre id="filesJsonContent"
+                        style="white-space: pre-wrap; word-wrap: break-word; margin-top: 10px; background-color: #fff; padding: 10px; border-radius: 4px; max-height: 300px; overflow-y: auto;"></pre>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="section">
+            <div class="section-title">步骤3：合并文档</div>
+            <div class="btn-container">
+                <button id="appendContentBtn" class="btn" style="margin-left: 10px; background-color: #ff9800;"
+                    disabled>追加内容</button>
+            </div>
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>正在合并文档，请稍候...</p>
+            </div>
+            <div class="status" id="statusMessage"></div>
+        </div>
+        <div id="referenceDisplay" style="display:none;">顶顶顶顶
+        </div>
+
+
+    </div>
+
+    <script src="https://unpkg.com/docx-merger@1.2.2/dist/docx-merger.min.js"></script>
+    <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip-utils/0.0.2/jszip-utils.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.30.0/docxtemplater.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Mandatory in IE 6, 7, 8 and 9. -->
+    <!--[if IE]>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip-utils/0.0.2/jszip-utils-ie.min.js"></script>
+    <![endif]-->
+    <script src="app.js"></script>
+
+    <!-- 模态对话框用于选择引用文件 -->
+    <div id="referenceFileDialog" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>选择引用文件</h2>
+                <span class="close" onclick="closeReferenceFileDialog()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>以下文件在服务器上未找到，请选择本地对应的文件：</p>
+                <div id="missingFilesList"></div>
+                <div style="margin-top: 20px;">
+                    <button class="btn" onclick="document.getElementById('userReferenceFilesInput').click()">
+                        浏览文件
+                    </button>
+                    <input type="file" id="userReferenceFilesInput" accept=".docx" multiple style="display: none;" />
+                    <div id="selectedUserFilesList" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="confirmAndUploadReferenceFiles()">确认并上传</button>
+                <button class="btn btn-secondary" onclick="closeReferenceFileDialog()">取消</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
